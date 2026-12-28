@@ -15,10 +15,12 @@ import {
   HelpCircle,
   HeartHandshake,
   Layers,
+  Mail,
   MapPin,
   Menu,
   MessageCircle,
   PackageCheck,
+  Phone,
   Play,
   Plane,
   Printer,
@@ -34,71 +36,80 @@ import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { useRef, useState, useEffect } from "react";
 
 const whatsappMessage =
-  "Assalamu alaykum, I want to start registration for AMFAJ October ’Umrah.";
+  "Assalamu alaykum, I want to start registration for AMFAJ ’Umrah (December ’Umrah / Ramaḍān 2027).";
 const whatsappHref = `https://wa.me/2348069243134?text=${encodeURIComponent(whatsappMessage)}`;
+const makeWhatsappHref = (message: string) =>
+  `https://wa.me/2348069243134?text=${encodeURIComponent(message)}`;
 const makkahHeroVideoSrc = "/hero-makkah-loop.mp4";
+
+const sharedUmrahInclusions = [
+  "One Year Multiple Entry Visa",
+  "Return Ticket (for Local Residents)",
+  "2 Meals Daily",
+  "Accommodation in Makkah and Madīnah",
+  "Transportation",
+  "Spiritual Guide and Support",
+  "Ziyārah",
+  "5 Litres of Zamzam Water",
+];
 
 const packages = [
   {
-    id: "nigeria",
-    title: "Nigeria ’Umrah Package",
-    price: "3.5m NGN",
-    audience: "For Nigeria-based pilgrims",
-    note: "Departure from Lagos and Abuja",
-    inclusions: [
-      "Return ticket",
-      "’Umrah visa",
-      "2 meals",
-      "Accommodation in Makkah and Madīnah.",
-      "’Umrah guide",
-      "Ziyārah",
-      "5 litres of Zamzam water",
-    ],
+    id: "december-umrah",
+    title: "December ’Umrah",
+    price: "₦3.8m",
+    audience: "Now Booking • Early Bird",
+    note: "Early Bird package fee",
+    ctaHref: makeWhatsappHref(
+      "Assalamu alaykum, I want to book the AMFAJ December ’Umrah package (₦3.8m Early Bird)."
+    ),
+    inclusions: sharedUmrahInclusions,
     isFeatured: true,
   },
   {
-    id: "diaspora",
-    title: "Diaspora ’Umrah Package",
-    price: "$1,750",
-    audience: "For diaspora pilgrims and sponsors",
-    note: "Designed for pilgrims joining the group journey",
-    inclusions: [
-      "’Umrah visa",
-      "2 meals",
-      "Accommodation in Makkah and Madīnah.",
-      "Ziyārah",
-      "’Umrah guide",
-      "5 litres of Zamzam water",
-    ],
+    id: "ramadan-umrah-2027",
+    title: "Ramaḍān ’Umrah 2027",
+    price: "From ₦5m",
+    audience: "Now Booking • 1448 AH",
+    note: "’Umrah in Ramaḍān equals Ḥajj in reward. (Bukhārī & Muslim)",
+    ctaHref: makeWhatsappHref(
+      "Assalamu alaykum, I want to inquire about the AMFAJ Ramaḍān ’Umrah 2027 package (starting from ₦5m)."
+    ),
+    inclusions: sharedUmrahInclusions,
     isFeatured: false,
   },
 ];
 
 const faqs = [
   {
-    question: "When is the October ’Umrah journey?",
+    question: "Which ’Umrah packages are currently open for booking?",
     answer:
-      "Departure is planned for October 3, 2026, with return on October 15, 2026, In Shā’ Allāh.",
+      "We are currently booking for December ’Umrah (₦3.8m Early Bird) and Ramaḍān ’Umrah 2027 (starting from ₦5m), In Shā’ Allāh.",
   },
   {
-    question: "Where will pilgrims depart from?",
+    question: "What is included in the packages?",
     answer:
-      "The current departure locations are Lagos and Abuja. AMFAJ will confirm operational details directly with intending pilgrims.",
+      "Both packages include a One Year Multiple Entry Visa, Return Ticket (for Local Residents), 2 Meals Daily, Accommodation in Makkah and Madīnah, Transportation, Spiritual Guide and Support, Ziyārah, and 5 Litres of Zamzam Water.",
   },
   {
-    question: "Is the scholar-led guidance only for one package?",
+    question: "Is the Return Ticket included for Diaspora pilgrims?",
     answer:
-      "No. AMFAJ treats scholar-led guidance as a universal standard across its packages. For the coming ’Umrah, Dr. Sharafuddeen Gbadebo Raaji is planned to join as a scholar, with pilgrims under his tutelage, In Shā’ Allāh.",
+      "Return tickets are included for local residents. Diaspora pilgrims can reach out on WhatsApp so our team can confirm tailored land-only or travel arrangements clearly before booking.",
+  },
+  {
+    question: "Is scholar-led spiritual guidance included across packages?",
+    answer:
+      "Yes. AMFAJ treats authentic spiritual guidance and support as a universal standard across its packages, In Shā’ Allāh.",
   },
   {
     question: "Does AMFAJ guarantee visa approval or worship acceptance?",
     answer:
-      "AMFAJ lists ’Umrah visa as an inclusion, but does not make misleading visa outcome claims. Worship acceptance belongs to Allāh. AMFAJ focuses on sincere preparation, guidance, and organized support.",
+      "AMFAJ lists One Year Multiple Entry Visa as an inclusion, but does not make misleading visa outcome claims. Worship acceptance belongs to Allāh. AMFAJ focuses on sincere preparation, guidance, and organized support.",
   },
   {
     question: "How do I start registration?",
     answer:
-      "Use the Start Registration button to open WhatsApp with a prefilled message. The AMFAJ team can then guide you through the next confirmed steps.",
+      "Use the Start Registration button to open WhatsApp with a prefilled message, or call us on 0806 924 3134 / 0708 630 9855. The AMFAJ team will guide you through the next confirmed steps.",
   },
 ];
 
@@ -271,7 +282,7 @@ function Hero() {
           animate={{ opacity: 1, y: 0 }}
         >
           <span />
-          October 2026 ’Umrah registration path
+          Now booking: December ’Umrah &amp; Ramaḍān 2027
         </motion.p>
         <motion.h1
           initial={{ opacity: 0, y: 18 }}
@@ -434,9 +445,9 @@ function UmrahFeature() {
       transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
     >
       <SectionIntro
-        eyebrow="Active package"
-        title="Our October ’Umrah registration is now open."
-        body="Two clear package paths make it easier for Nigeria-based pilgrims, Diaspora pilgrims, and sponsors to understand the offer before opening a WhatsApp conversation."
+        eyebrow="Now booking"
+        title="December ’Umrah &amp; Ramaḍān 2027 registration is now open."
+        body="Two clear ’Umrah packages with transparent pricing and full inclusions, making it easy for intending pilgrims and sponsors to plan before opening a WhatsApp conversation."
       />
       <div className="package-grid">
         {packages.map((pkg) => (
@@ -452,6 +463,7 @@ function PackageCard({
   price,
   audience,
   note,
+  ctaHref,
   inclusions,
   isFeatured,
 }: (typeof packages)[number]) {
@@ -473,9 +485,9 @@ function PackageCard({
       </ul>
       <a 
         className={`button full-width ${isFeatured ? "button-primary" : "button-secondary"}`} 
-        href={whatsappHref}
+        href={ctaHref}
       >
-        Ask About This Package
+        Book / Inquire on WhatsApp
       </a>
     </article>
   );
@@ -483,10 +495,10 @@ function PackageCard({
 
 function PackageBreakdown({ showLink = true }: { showLink?: boolean } = {}) {
   const facts = [
-    ["Departure", "October 3, 2026"],
-    ["Return", "October 15, 2026"],
-    ["Departure cities", "Lagos and Abuja"],
-    ["Guidance", "Scholar-led, In Shā‘ Allāh"],
+    ["December ’Umrah", "₦3.8m (Early Bird)"],
+    ["Ramaḍān ’Umrah 2027", "Starting from ₦5m"],
+    ["Visa included", "One Year Multiple Entry Visa"],
+    ["Guidance", "Spiritual Guide & Support, In Shā’ Allāh"],
   ];
 
   return (
@@ -654,14 +666,14 @@ function PackagesPage() {
     <PageFrame
       eyebrow="Packages"
       title="Choose the sacred journey you are preparing for."
-      body="Select the sacred journey you are preparing for. Our active October ’Umrah package is ready for registration, while our Ḥajj package details will be shared here the moment every operational detail is verified and confirmed, In Shā’ Allāh."
+      body="Select the sacred journey you are preparing for. Our December ’Umrah and Ramaḍān 2027 ’Umrah packages are now open for booking, while our Ḥajj package details will be shared here once every operational detail is verified and confirmed, In Shā’ Allāh."
     >
       <div className="category-grid">
         <Link className="category-card is-active" to="/packages/umrah">
           <PackageCheck size={28} />
-          <span>Active</span>
+          <span>Now Booking</span>
           <h2>’Umrah Packages</h2>
-          <p>View the October package, inclusions, travel window, and registration CTA.</p>
+          <p>View our December ’Umrah (₦3.8m Early Bird) and Ramaḍān 2027 (from ₦5m) packages.</p>
         </Link>
         <Link className="category-card" to="/packages/hajj">
           <Clock size={28} />
@@ -677,8 +689,8 @@ function PackagesPage() {
 function UmrahPage() {
   return (
     <PageFrame
-      eyebrow="’Umrah package"
-      title="Everything you need for your October ’Umrah."
+      eyebrow="’Umrah packages"
+      title="December ’Umrah &amp; Ramaḍān 2027 Packages."
       body="We believe in absolute clarity: honest pricing, complete inclusions, and a direct WhatsApp path to start your registration today."
       parent={{ name: "Packages", to: "/packages" }}
     >
@@ -694,8 +706,8 @@ function HajjPackagePage() {
     <ComingSoon
       eyebrow="Ḥajj packages"
       title="Ḥajj package details will open closer to the season."
-      body="For now, we are keeping the website focused on the active October ‘Umrah campaign. Ḥajj information will be added when the package details are confirmed."
-      cta="Browse Active ’Umrah Package"
+      body="For now, we are keeping the website focused on our active December ’Umrah and Ramaḍān 2027 campaigns. Ḥajj information will be added when the package details are confirmed."
+      cta="Browse Active ’Umrah Packages"
       to="/packages/umrah"
       parent={{ name: "Packages", to: "/packages" }}
     />
@@ -2106,7 +2118,7 @@ function ContactPage() {
     <PageFrame
       eyebrow="Contact"
       title="We are here to support your sacred journey."
-      body="Connect with us on WhatsApp for absolute clarity on your October ’Umrah registration, package details, or sponsorship discussions. Let us take the next step together."
+      body="Connect with us on WhatsApp, by phone, or at our Ogbomoso office for clarity on December ’Umrah, Ramaḍān 2027 ’Umrah, package details, or sponsorship discussions."
     >
       <div className="contact-panel">
         <div>
@@ -2131,6 +2143,32 @@ function ContactPage() {
           </svg>
           Open WhatsApp
         </a>
+      </div>
+
+      <div className="contact-details-grid">
+        <article className="contact-detail-card">
+          <Phone size={24} />
+          <h3>Phone &amp; WhatsApp</h3>
+          <p>
+            <a href="tel:+2348069243134">0806 924 3134</a>
+            <br />
+            <a href="tel:+2347086309855">0708 630 9855</a>
+          </p>
+        </article>
+        <article className="contact-detail-card">
+          <Mail size={24} />
+          <h3>Email &amp; Social</h3>
+          <p>
+            <a href="mailto:amfajtravelsandtours@gmail.com">amfajtravelsandtours@gmail.com</a>
+            <br />
+            <span>@amfajtravelsandtours</span>
+          </p>
+        </article>
+        <article className="contact-detail-card">
+          <MapPin size={24} />
+          <h3>Office Address</h3>
+          <p>No 56, Orita Naira Road, beside Ladoke Akintola House, Ogbomoso, Oyo State.</p>
+        </article>
       </div>
     </PageFrame>
   );
@@ -2304,6 +2342,17 @@ function Footer() {
           Ḥajj and ’Umrah travel support with honesty, personalized hospitality, financial
           integrity, and scholar-led guidance.
         </p>
+        <div className="footer-contact">
+          <p>No 56, Orita Naira Road, beside Ladoke Akintola House, Ogbomoso, Oyo State.</p>
+          <p>
+            <a href="tel:+2348069243134">0806 924 3134</a> •{" "}
+            <a href="tel:+2347086309855">0708 630 9855</a>
+          </p>
+          <p>
+            <a href="mailto:amfajtravelsandtours@gmail.com">amfajtravelsandtours@gmail.com</a> •{" "}
+            <span>@amfajtravelsandtours</span>
+          </p>
+        </div>
       </div>
       <div className="footer-grid">
         <FooterColumn title="Packages" links={[["’Umrah", "/packages/umrah"], ["Ḥajj", "/packages/hajj"]]} />
