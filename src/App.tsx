@@ -861,6 +861,81 @@ function GuidancePreview() {
   );
 }
 
+function FaqAccordion({
+  items,
+  standalone = false,
+}: {
+  items: typeof faqs;
+  standalone?: boolean;
+}) {
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+
+  return (
+    <div className={standalone ? "faq-list standalone" : "faq-list"}>
+      {items.map((item, index) => {
+        const isOpen = openIndex === index;
+        return (
+          <motion.div
+            key={item.question}
+            className={`faq-item ${isOpen ? "is-open" : ""}`}
+            variants={cardRevealVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={REVEAL_VIEWPORT}
+            custom={index}
+          >
+            <button
+              type="button"
+              className="faq-trigger"
+              aria-expanded={isOpen}
+              onClick={() => setOpenIndex(isOpen ? null : index)}
+            >
+              <span>{item.question}</span>
+              <span className="faq-icon" aria-hidden="true" />
+            </button>
+            <AnimatePresence initial={false}>
+              {isOpen && (
+                <motion.div
+                  className="faq-answer-wrap"
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{
+                    height: "auto",
+                    opacity: 1,
+                    transition: {
+                      height: { duration: 0.36, ease: [0.22, 1, 0.36, 1] },
+                      opacity: { duration: 0.28, delay: 0.06, ease: "easeOut" },
+                    },
+                  }}
+                  exit={{
+                    height: 0,
+                    opacity: 0,
+                    transition: {
+                      height: { duration: 0.28, ease: [0.4, 0, 0.2, 1] },
+                      opacity: { duration: 0.18, ease: "easeIn" },
+                    },
+                  }}
+                >
+                  <motion.p
+                    className="faq-answer"
+                    initial={{ y: -8 }}
+                    animate={{
+                      y: 0,
+                      transition: { duration: 0.36, ease: [0.22, 1, 0.36, 1] },
+                    }}
+                    exit={{ y: -6, transition: { duration: 0.2 } }}
+                  >
+                    {item.answer}
+                  </motion.p>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.div>
+        );
+      })}
+    </div>
+  );
+}
+
 function FaqSection() {
   return (
     <section className="section faq-preview" id="faq-preview">
@@ -869,21 +944,7 @@ function FaqSection() {
         title="Clear answers to help you prepare before you register."
         body="We believe in absolute honesty and clarity. We have gathered answers to your primary questions here so you can understand every aspect of your journey with peace of mind."
       />
-      <div className="faq-list">
-        {faqs.slice(0, 4).map((item, index) => (
-          <motion.details
-            key={item.question}
-            variants={cardRevealVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={REVEAL_VIEWPORT}
-            custom={index}
-          >
-            <summary>{item.question}</summary>
-            <p>{item.answer}</p>
-          </motion.details>
-        ))}
-      </div>
+      <FaqAccordion items={faqs.slice(0, 4)} />
     </section>
   );
 }
@@ -2328,14 +2389,7 @@ function FaqPage() {
       title="Clear, honest answers to help you prepare before you register."
       body="We believe in complete transparency and have answered your primary questions here so you can verify details easily and proceed with trust."
     >
-      <div className="faq-list standalone">
-        {faqs.map((item) => (
-          <details key={item.question}>
-            <summary>{item.question}</summary>
-            <p>{item.answer}</p>
-          </details>
-        ))}
-      </div>
+      <FaqAccordion items={faqs} standalone />
     </PageFrame>
   );
 }
