@@ -383,7 +383,6 @@ function HomePage() {
       <GuidancePreview />
       <FaqSection />
       <FinalCta />
-      <EndingWordmarkSection />
     </>
   );
 }
@@ -2607,68 +2606,6 @@ function FinalCta() {
           Start Registration
         </ArrowButton>
       </motion.div>
-    </section>
-  );
-}
-
-function EndingWordmarkSection() {
-  const endingRef = useRef<HTMLElement>(null);
-  const [fillProgress, setFillProgress] = useState(0);
-
-  useEffect(() => {
-    const updateFill = () => {
-      const el = endingRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const vh = window.innerHeight;
-      const raw = (vh - rect.top) / (vh * 0.72 + rect.height * 0.35);
-      setFillProgress(Math.min(1, Math.max(0, raw)));
-    };
-
-    updateFill();
-    window.addEventListener("scroll", updateFill, { passive: true });
-    window.addEventListener("resize", updateFill);
-    return () => {
-      window.removeEventListener("scroll", updateFill);
-      window.removeEventListener("resize", updateFill);
-    };
-  }, []);
-
-  const isFull = fillProgress >= 0.9;
-  const waveX = Math.round(-fillProgress * 180);
-  const fillPct = Math.round(fillProgress * 112);
-
-  return (
-    <section
-      className={`ending-wordmark-band ${isFull ? "is-full" : ""}`}
-      ref={endingRef}
-      aria-label="AMFAJ Travels"
-    >
-      <div className="ending-wordmark-inner">
-        <div className="ending-wordmark-stage">
-          <span className="ending-wm-out" aria-hidden="true">
-            AMFAJ TRAVELS
-          </span>
-          <span
-            className="ending-wm-fill"
-            style={{
-              backgroundPosition: `${waveX}px ${105 - fillPct}%, 0 ${112 - fillPct}%`,
-              backgroundSize: `160px 24px, 100% ${Math.max(0, fillPct)}%`,
-            }}
-          >
-            AMFAJ TRAVELS
-          </span>
-        </div>
-
-        <div className="ending-callout">
-          <span className="ending-callout-pill">
-            Makkah &amp; Madīnah • Guided by Qur’ān &amp; Sunnah
-          </span>
-          <a className="ending-callout-link" href={whatsappHref}>
-            Reserve Your Place on WhatsApp <ArrowRight size={16} />
-          </a>
-        </div>
-      </div>
     </section>
   );
 }
