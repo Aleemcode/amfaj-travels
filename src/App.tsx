@@ -31,9 +31,59 @@ import {
   VolumeX,
   X,
 } from "lucide-react";
-import { motion, useScroll, useSpring, useTransform, AnimatePresence } from "framer-motion";
+import {
+  motion,
+  MotionConfig,
+  useScroll,
+  useSpring,
+  useTransform,
+  AnimatePresence,
+} from "framer-motion";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { useRef, useState, useEffect } from "react";
+
+const MAVEN_EASE = [0.34, 1.56, 0.64, 1] as const;
+
+const headRevealVariants = {
+  hidden: { opacity: 0, scale: 0.92 },
+  visible: (i = 0) => ({
+    opacity: 1,
+    scale: 1,
+    transition: {
+      duration: 0.75,
+      delay: i * 0.07,
+      ease: MAVEN_EASE,
+    },
+  }),
+};
+
+const cardRevealVariants = {
+  hidden: { opacity: 0, y: -34, rotate: -3.5, scale: 0.94 },
+  visible: (i = 0) => ({
+    opacity: 1,
+    y: 0,
+    rotate: 0,
+    scale: 1,
+    transition: {
+      duration: 0.75,
+      delay: i * 0.07,
+      ease: MAVEN_EASE,
+    },
+  }),
+};
+
+const REVEAL_VIEWPORT = { once: true, amount: 0.15 } as const;
+
+const HOME_SECTIONS = [
+  { id: "hero-top", label: "01 / 08 WELCOME" },
+  { id: "packages", label: "02 / 08 PACKAGES" },
+  { id: "package-breakdown", label: "03 / 08 BREAKDOWN" },
+  { id: "about-section", label: "04 / 08 ABOUT AMFAJ" },
+  { id: "scholar-standard", label: "05 / 08 GUIDANCE STANDARD" },
+  { id: "guidance-preview", label: "06 / 08 PREPARATION" },
+  { id: "faq-preview", label: "07 / 08 FAQ" },
+  { id: "final-cta", label: "08 / 08 REGISTER" },
+];
 
 const whatsappMessage =
   "Assalamu alaykum, I want to start registration for AMFAJ ’Umrah (December ’Umrah / Ramaḍān 2027).";
@@ -179,34 +229,98 @@ function ArrowButton({ href, to, variant, children }: ArrowButtonProps) {
 
 function App() {
   return (
-    <div className="site-shell">
-      <Header />
-      <main>
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/packages" element={<PackagesPage />} />
-          <Route path="/packages/umrah" element={<UmrahPage />} />
-          <Route path="/packages/hajj" element={<HajjPackagePage />} />
-          <Route path="/guidance" element={<GuidancePage />} />
-          <Route path="/guidance/umrah" element={<UmrahGuidancePage />} />
-          <Route path="/guidance/umrah/scholar-text" element={<UmrahScholarGuidePage />} />
-          <Route path="/guidance/adab" element={<AdabGuidancePage />} />
-          <Route path="/guidance/hajj" element={<HajjGuidancePage />} />
-          <Route path="/faq" element={<FaqPage />} />
-          <Route path="/contact" element={<ContactPage />} />
-          <Route path="/privacy" element={<LegalPage type="privacy" />} />
-          <Route path="/terms" element={<LegalPage type="terms" />} />
-        </Routes>
-      </main>
-      <Footer />
-      <MobileStickyCta />
+    <MotionConfig reducedMotion="user">
+      <div className="site-shell">
+        <Header />
+        <main>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/packages" element={<PackagesPage />} />
+            <Route path="/packages/umrah" element={<UmrahPage />} />
+            <Route path="/packages/hajj" element={<HajjPackagePage />} />
+            <Route path="/guidance" element={<GuidancePage />} />
+            <Route path="/guidance/umrah" element={<UmrahGuidancePage />} />
+            <Route path="/guidance/umrah/scholar-text" element={<UmrahScholarGuidePage />} />
+            <Route path="/guidance/adab" element={<AdabGuidancePage />} />
+            <Route path="/guidance/hajj" element={<HajjGuidancePage />} />
+            <Route path="/faq" element={<FaqPage />} />
+            <Route path="/contact" element={<ContactPage />} />
+            <Route path="/privacy" element={<LegalPage type="privacy" />} />
+            <Route path="/terms" element={<LegalPage type="terms" />} />
+          </Routes>
+        </main>
+        <Footer />
+        <MobileStickyCta />
+      </div>
+    </MotionConfig>
+  );
+}
+
+function HomeScrollProgress() {
+  const { scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 30,
+    mass: 0.25,
+  });
+  const [percent, setPercent] = useState(0);
+  const [visible, setVisible] = useState(false);
+  const [activeLabel, setActiveLabel] = useState(HOME_SECTIONS[0].label);
+
+  useEffect(() => {
+    const updateScrollState = () => {
+      const y = window.scrollY;
+      setVisible(y > 40);
+
+      const maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      setPercent(Math.min(100, Math.max(0, (y / maxScroll) * 100)));
+
+      const marker = y + window.innerHeight * 0.35;
+      let current = HOME_SECTIONS[0].label;
+      for (const sec of HOME_SECTIONS) {
+        const el = document.getElementById(sec.id);
+        if (el && el.offsetTop <= marker) {
+          current = sec.label;
+        }
+      }
+      setActiveLabel(current);
+    };
+
+    updateScrollState();
+    window.addEventListener("scroll", updateScrollState, { passive: true });
+    window.addEventListener("resize", updateScrollState);
+    return () => {
+      window.removeEventListener("scroll", updateScrollState);
+      window.removeEventListener("resize", updateScrollState);
+    };
+  }, []);
+
+  const clampedLeft = Math.min(88, Math.max(8, percent));
+
+  return (
+    <div className="scroll-progress-shell" aria-hidden="true">
+      <motion.div
+        className="scroll-progress-bar"
+        style={{ scaleX: smoothProgress }}
+      />
+      <div
+        className={`scroll-section-pill ${visible ? "is-on" : ""}`}
+        style={{ left: `${clampedLeft}%` }}
+      >
+        {activeLabel}
+      </div>
     </div>
   );
 }
 
 function Header() {
   const [open, setOpen] = useState(false);
+  const location = useLocation();
+  const isHome = location.pathname === "/";
 
   return (
     <header className="header">
@@ -253,6 +367,7 @@ function Header() {
           Start Registration
         </a>
       </nav>
+      {isHome && <HomeScrollProgress />}
     </header>
   );
 }
@@ -268,13 +383,14 @@ function HomePage() {
       <GuidancePreview />
       <FaqSection />
       <FinalCta />
+      <EndingWordmarkSection />
     </>
   );
 }
 
 function Hero() {
   return (
-    <section className="hero">
+    <section className="hero" id="hero-top">
       <div className="hero-copy hero-copy-centered">
         <motion.p
           className="hero-pill"
@@ -436,25 +552,18 @@ function HeroCardsSequence() {
 
 function UmrahFeature() {
   return (
-    <motion.section
-      className="section package-feature"
-      id="packages"
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-12% 0px" }}
-      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-    >
+    <section className="section package-feature" id="packages">
       <SectionIntro
         eyebrow="Now booking"
         title="December ’Umrah &amp; Ramaḍān 2027 registration is now open."
         body="Two clear ’Umrah packages with transparent pricing and full inclusions, making it easy for intending pilgrims and sponsors to plan before opening a WhatsApp conversation."
       />
       <div className="package-grid">
-        {packages.map((pkg) => (
-          <PackageCard key={pkg.id} {...pkg} />
+        {packages.map((pkg, index) => (
+          <PackageCard key={pkg.id} index={index} {...pkg} />
         ))}
       </div>
-    </motion.section>
+    </section>
   );
 }
 
@@ -466,9 +575,17 @@ function PackageCard({
   ctaHref,
   inclusions,
   isFeatured,
-}: (typeof packages)[number]) {
+  index = 0,
+}: (typeof packages)[number] & { index?: number }) {
   return (
-    <article className={isFeatured ? "package-card is-featured" : "package-card"}>
+    <motion.article
+      className={isFeatured ? "package-card is-featured" : "package-card"}
+      variants={cardRevealVariants}
+      initial="hidden"
+      whileInView="visible"
+      viewport={REVEAL_VIEWPORT}
+      custom={index}
+    >
       <div>
         <p className="card-kicker">{audience}</p>
         <h3>{title}</h3>
@@ -489,11 +606,22 @@ function PackageCard({
       >
         Book / Inquire on WhatsApp
       </a>
-    </article>
+    </motion.article>
   );
 }
 
 function PackageBreakdown({ showLink = true }: { showLink?: boolean } = {}) {
+  const breakdownRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: breakdownRef,
+    offset: ["start 80%", "end 55%"],
+  });
+  const railScaleY = useSpring(scrollYProgress, {
+    stiffness: 160,
+    damping: 26,
+    mass: 0.3,
+  });
+
   const facts = [
     ["December ’Umrah", "₦3.8m (Early Bird)"],
     ["Ramaḍān ’Umrah 2027", "Starting from ₦5m"],
@@ -502,63 +630,126 @@ function PackageBreakdown({ showLink = true }: { showLink?: boolean } = {}) {
   ];
 
   return (
-    <motion.section
+    <section
       className="section split-section"
       id="package-breakdown"
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-12% 0px" }}
-      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+      ref={breakdownRef}
     >
       <div>
-        <p className="eyebrow">Full breakdown</p>
-        <h2>Everything you need to know before we begin your journey.</h2>
-        <p>
+        <motion.p
+          className="eyebrow"
+          variants={headRevealVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={REVEAL_VIEWPORT}
+          custom={0}
+        >
+          Full breakdown
+        </motion.p>
+        <motion.h2
+          variants={headRevealVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={REVEAL_VIEWPORT}
+          custom={1}
+        >
+          Everything you need to know before we begin your journey.
+        </motion.h2>
+        <motion.p
+          variants={headRevealVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={REVEAL_VIEWPORT}
+          custom={2}
+        >
           We believe in total honesty and financial integrity: no hidden fees, no unverified promises. We show your pricing, travel windows, and inclusions clearly so you can start your journey from a place of complete clarity.
-        </p>
+        </motion.p>
         {showLink && (
-          <Link className="text-link" to="/packages/umrah">
-            View the ’Umrah package page <ArrowRight size={17} />
-          </Link>
+          <motion.div
+            variants={headRevealVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={REVEAL_VIEWPORT}
+            custom={3}
+          >
+            <Link className="text-link" to="/packages/umrah">
+              View the ’Umrah package page <ArrowRight size={17} />
+            </Link>
+          </motion.div>
         )}
       </div>
-      <div className="fact-panel">
-        {facts.map(([label, value]) => (
-          <div className="fact-row" key={label}>
+      <div className="fact-panel fact-panel-railed">
+        <div className="scroll-rail-track" aria-hidden="true">
+          <motion.div className="scroll-rail-fill" style={{ scaleY: railScaleY }} />
+        </div>
+        {facts.map(([label, value], index) => (
+          <motion.div
+            className="fact-row"
+            key={label}
+            variants={cardRevealVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={REVEAL_VIEWPORT}
+            custom={index}
+          >
             <span>{label}</span>
             <strong>{value}</strong>
-          </div>
+          </motion.div>
         ))}
       </div>
-    </motion.section>
+    </section>
   );
 }
 
 function AboutSection() {
   return (
-    <motion.section
-      className="section about-band"
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-12% 0px" }}
-      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-    >
-      <div className="about-mark">
+    <section className="section about-band" id="about-section">
+      <motion.div
+        className="about-mark"
+        variants={cardRevealVariants}
+        initial="hidden"
+        whileInView="visible"
+        viewport={REVEAL_VIEWPORT}
+        custom={0}
+      >
         <img src="/amfaj-logo-inverted.svg" alt="AMFAJ Travels and Tours" />
-      </div>
+      </motion.div>
       <div>
-        <p className="eyebrow inverse">About AMFAJ</p>
-        <h2>Built for you: organized travel designed so you never lose the spirit of worship.</h2>
-        <p>
+        <motion.p
+          className="eyebrow inverse"
+          variants={headRevealVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={REVEAL_VIEWPORT}
+          custom={0}
+        >
+          About AMFAJ
+        </motion.p>
+        <motion.h2
+          variants={headRevealVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={REVEAL_VIEWPORT}
+          custom={1}
+        >
+          Built for you: organized travel designed so you never lose the spirit of worship.
+        </motion.h2>
+        <motion.p
+          variants={headRevealVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={REVEAL_VIEWPORT}
+          custom={2}
+        >
           AMFAJ Travels and Tours serves Muslims seeking Ḥajj and ‘Umrah support that is sincere, dignified, and guided by the Qur'ān and Sunnah upon the understanding of the pious predecessors.
-        </p>
+        </motion.p>
         <div className="promise-grid">
-          <Promise icon={ShieldCheck} title="Financial integrity" body="Clear promises and zero hidden fees." />
-          <Promise icon={HeartHandshake} title="Personal hospitality" body="Care that treats you as a sacred trust." />
-          <Promise icon={Compass} title="Guided journey" body="Your preparation and tutelage shaped around pure worship." />
+          <Promise index={0} icon={ShieldCheck} title="Financial integrity" body="Clear promises and zero hidden fees." />
+          <Promise index={1} icon={HeartHandshake} title="Personal hospitality" body="Care that treats you as a sacred trust." />
+          <Promise index={2} icon={Compass} title="Guided journey" body="Your preparation and tutelage shaped around pure worship." />
         </div>
       </div>
-    </motion.section>
+    </section>
   );
 }
 
@@ -566,98 +757,135 @@ function Promise({
   icon: Icon,
   title,
   body,
+  index = 0,
 }: {
   icon: typeof ShieldCheck;
   title: string;
   body: string;
+  index?: number;
 }) {
   return (
-    <div className="promise">
+    <motion.div
+      className="promise"
+      variants={cardRevealVariants}
+      initial="hidden"
+      whileInView="visible"
+      viewport={REVEAL_VIEWPORT}
+      custom={index}
+    >
       <Icon size={20} />
       <strong>{title}</strong>
       <span>{body}</span>
-    </div>
+    </motion.div>
   );
 }
 
 function ScholarStandard() {
   return (
-    <motion.section
-      className="section scholar-section"
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-12% 0px" }}
-      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-    >
+    <section className="section scholar-section" id="scholar-standard">
       <div className="scholar-copy">
-        <p className="eyebrow">Universal AMFAJ standard</p>
-        <h2>We believe authentic guidance is a necessity, never an afterthought.</h2>
-        <p>
+        <motion.p
+          className="eyebrow"
+          variants={headRevealVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={REVEAL_VIEWPORT}
+          custom={0}
+        >
+          Universal AMFAJ standard
+        </motion.p>
+        <motion.h2
+          variants={headRevealVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={REVEAL_VIEWPORT}
+          custom={1}
+        >
+          We believe authentic guidance is a necessity, never an afterthought.
+        </motion.h2>
+        <motion.p
+          variants={headRevealVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={REVEAL_VIEWPORT}
+          custom={2}
+        >
           We are intentional about Scholar-led guidance across our packages. For this coming ‘Umrah, Dr. Sharafuddeen Gbadebo Raaji is the scholar leading the pilgrims, In Shā‘ Allāh.
-        </p>
+        </motion.p>
       </div>
-      <div className="notice-card">
+      <motion.div
+        className="notice-card"
+        variants={cardRevealVariants}
+        initial="hidden"
+        whileInView="visible"
+        viewport={REVEAL_VIEWPORT}
+        custom={1}
+      >
         <BookOpen size={24} />
         <p>
           We are committed to helping you prepare with sincerity and clear knowledge. While we guide
           your steps, the acceptance of our worship belongs to Allāh alone, and we pledge to remain
           completely honest and truthful in everything we promise.
         </p>
-      </div>
-    </motion.section>
+      </motion.div>
+    </section>
   );
 }
 
 function GuidancePreview() {
   return (
-    <motion.section
-      className="guidance-preview-section"
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-12% 0px" }}
-      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-    >
+    <section className="guidance-preview-section" id="guidance-preview">
       <SectionIntro
         eyebrow="Guidance"
         title="Education that makes the registration conversation easier."
         body="We bring our ’Umrah and Ḥajj preparation resources together in one place, helping you prepare your heart and knowledge before you commit, so you can embark on your journey with complete peace of mind."
       />
       <div className="guidance-grid">
-        {guidanceItems.map((item) => (
-          <Link className="guidance-card" to={item.to} key={item.title}>
-            <item.icon size={24} />
-            <h3>{item.title}</h3>
-            <p>{item.body}</p>
-          </Link>
+        {guidanceItems.map((item, index) => (
+          <motion.div
+            key={item.title}
+            variants={cardRevealVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={REVEAL_VIEWPORT}
+            custom={index}
+          >
+            <Link className="guidance-card" to={item.to}>
+              <item.icon size={24} />
+              <h3>{item.title}</h3>
+              <p>{item.body}</p>
+            </Link>
+          </motion.div>
         ))}
       </div>
-    </motion.section>
+    </section>
   );
 }
 
 function FaqSection() {
   return (
-    <motion.section
-      className="section faq-preview"
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-12% 0px" }}
-      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-    >
+    <section className="section faq-preview" id="faq-preview">
       <SectionIntro
         eyebrow="FAQ"
         title="Clear answers to help you prepare before you register."
         body="We believe in absolute honesty and clarity. We have gathered answers to your primary questions here so you can understand every aspect of your journey with peace of mind."
       />
       <div className="faq-list">
-        {faqs.slice(0, 4).map((item) => (
-          <details key={item.question}>
+        {faqs.slice(0, 4).map((item, index) => (
+          <motion.details
+            key={item.question}
+            variants={cardRevealVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={REVEAL_VIEWPORT}
+            custom={index}
+          >
             <summary>{item.question}</summary>
             <p>{item.answer}</p>
-          </details>
+          </motion.details>
         ))}
       </div>
-    </motion.section>
+    </section>
   );
 }
 
@@ -2302,34 +2530,146 @@ function SectionIntro({
 }) {
   return (
     <div className="section-intro">
-      <p className="eyebrow">{eyebrow}</p>
-      <h2>{title}</h2>
-      <p>{body}</p>
+      <motion.p
+        className="eyebrow"
+        variants={headRevealVariants}
+        initial="hidden"
+        whileInView="visible"
+        viewport={REVEAL_VIEWPORT}
+        custom={0}
+      >
+        {eyebrow}
+      </motion.p>
+      <motion.h2
+        variants={headRevealVariants}
+        initial="hidden"
+        whileInView="visible"
+        viewport={REVEAL_VIEWPORT}
+        custom={1}
+      >
+        {title}
+      </motion.h2>
+      <motion.p
+        variants={headRevealVariants}
+        initial="hidden"
+        whileInView="visible"
+        viewport={REVEAL_VIEWPORT}
+        custom={2}
+      >
+        {body}
+      </motion.p>
     </div>
   );
 }
 
 function FinalCta() {
   return (
-    <motion.section
-      className="section final-cta"
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-12% 0px" }}
-      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-    >
+    <section className="section final-cta" id="final-cta">
       <div>
-        <p className="eyebrow inverse">Next step</p>
-        <h2>Ready to begin your sacred journey?</h2>
-        <p>
+        <motion.p
+          className="eyebrow inverse"
+          variants={headRevealVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={REVEAL_VIEWPORT}
+          custom={0}
+        >
+          Next step
+        </motion.p>
+        <motion.h2
+          variants={headRevealVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={REVEAL_VIEWPORT}
+          custom={1}
+        >
+          Ready to begin your sacred journey?
+        </motion.h2>
+        <motion.p
+          variants={headRevealVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={REVEAL_VIEWPORT}
+          custom={2}
+        >
           Start your registration on WhatsApp today. Let us guide you through every step of this
           blessed preparation with complete honesty and care.
-        </p>
+        </motion.p>
       </div>
-      <ArrowButton variant="light" href={whatsappHref}>
-        Start Registration
-      </ArrowButton>
-    </motion.section>
+      <motion.div
+        variants={cardRevealVariants}
+        initial="hidden"
+        whileInView="visible"
+        viewport={REVEAL_VIEWPORT}
+        custom={1}
+      >
+        <ArrowButton variant="light" href={whatsappHref}>
+          Start Registration
+        </ArrowButton>
+      </motion.div>
+    </section>
+  );
+}
+
+function EndingWordmarkSection() {
+  const endingRef = useRef<HTMLElement>(null);
+  const [fillProgress, setFillProgress] = useState(0);
+
+  useEffect(() => {
+    const updateFill = () => {
+      const el = endingRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const raw = (vh - rect.top) / (vh * 0.72 + rect.height * 0.35);
+      setFillProgress(Math.min(1, Math.max(0, raw)));
+    };
+
+    updateFill();
+    window.addEventListener("scroll", updateFill, { passive: true });
+    window.addEventListener("resize", updateFill);
+    return () => {
+      window.removeEventListener("scroll", updateFill);
+      window.removeEventListener("resize", updateFill);
+    };
+  }, []);
+
+  const isFull = fillProgress >= 0.9;
+  const waveX = Math.round(-fillProgress * 180);
+  const fillPct = Math.round(fillProgress * 112);
+
+  return (
+    <section
+      className={`ending-wordmark-band ${isFull ? "is-full" : ""}`}
+      ref={endingRef}
+      aria-label="AMFAJ Travels"
+    >
+      <div className="ending-wordmark-inner">
+        <div className="ending-wordmark-stage">
+          <span className="ending-wm-out" aria-hidden="true">
+            AMFAJ TRAVELS
+          </span>
+          <span
+            className="ending-wm-fill"
+            style={{
+              backgroundPosition: `${waveX}px ${105 - fillPct}%, 0 ${112 - fillPct}%`,
+              backgroundSize: `160px 24px, 100% ${Math.max(0, fillPct)}%`,
+            }}
+          >
+            AMFAJ TRAVELS
+          </span>
+        </div>
+
+        <div className="ending-callout">
+          <span className="ending-callout-pill">
+            Makkah &amp; Madīnah • Guided by Qur’ān &amp; Sunnah
+          </span>
+          <a className="ending-callout-link" href={whatsappHref}>
+            Reserve Your Place on WhatsApp <ArrowRight size={16} />
+          </a>
+        </div>
+      </div>
+    </section>
   );
 }
 
