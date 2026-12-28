@@ -36,8 +36,7 @@ import { useRef, useState, useEffect } from "react";
 const whatsappMessage =
   "Assalamu alaykum, I want to start registration for AMFAJ October ’Umrah.";
 const whatsappHref = `https://wa.me/2348069243134?text=${encodeURIComponent(whatsappMessage)}`;
-const makkahLiveEmbedUrl =
-  "https://www.youtube.com/embed/live_stream?channel=UCos52azQNBgW63_9uDJoPDA&autoplay=1&mute=1&controls=1&rel=0&playsinline=1&enablejsapi=1";
+const makkahHeroVideoSrc = "/hero-makkah-loop.mp4";
 
 const packages = [
   {
@@ -311,8 +310,16 @@ function Hero() {
 
 function HeroCardsSequence() {
   const sequenceRef = useRef<HTMLDivElement>(null);
-  const iframeRef = useRef<HTMLIFrameElement>(null);
-  const [isMuted, setIsMuted] = useState(true);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = true;
+    video.play().catch(() => {
+      // Autoplay may be blocked by browser power-saving policies
+    });
+  }, []);
 
   const { scrollYProgress } = useScroll({
     target: sequenceRef,
@@ -341,39 +348,6 @@ function HeroCardsSequence() {
   // Fade out the play button and text caption very early (by 25% progress)
   const rawUiOpacity = useTransform(scrollYProgress, [0, 0.1, 0.25, 1], [1, 1, 0, 0]);
   const uiOpacity = useSpring(rawUiOpacity, springConfig);
-
-  const toggleMute = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    e.preventDefault();
-    if (!iframeRef.current) return;
-
-    const newMuteState = !isMuted;
-    setIsMuted(newMuteState);
-
-    const command = newMuteState ? "mute" : "unMute";
-
-    // Send command via postMessage
-    iframeRef.current.contentWindow?.postMessage(
-      JSON.stringify({
-        event: "command",
-        func: command,
-        args: "",
-      }),
-      "*"
-    );
-
-    // Explicitly maximize volume when unmuting to guarantee sound output
-    if (!newMuteState) {
-      iframeRef.current.contentWindow?.postMessage(
-        JSON.stringify({
-          event: "command",
-          func: "setVolume",
-          args: [100],
-        }),
-        "*"
-      );
-    }
-  };
 
   return (
     <div className="hero-sequence" ref={sequenceRef}>
@@ -427,24 +401,21 @@ function HeroCardsSequence() {
             transformOrigin: "center center" 
           }}
         >
-          <iframe
-            ref={iframeRef}
-            width="100%"
-            height="100%"
-            src={makkahLiveEmbedUrl}
-            title="Makkah Live Stream"
-            frameBorder="0"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowFullScreen
-            style={{ width: "100%", height: "100%", border: 0, position: "absolute", inset: 0, zIndex: 0 }}
+          <video
+            ref={videoRef}
+            className="hero-video-element"
+            src={makkahHeroVideoSrc}
+            poster="/kaaba-bg.png"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            aria-label="Masjid Al-Haram in Makkah Al-Mukarramah"
           />
-          <button className="video-audio-toggle" onClick={toggleMute} aria-label={isMuted ? "Unmute video" : "Mute video"}>
-            {isMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}
-            <span>{isMuted ? "Unmute" : "Mute"}</span>
-          </button>
           <motion.div className="video-caption" style={{ opacity: uiOpacity }}>
-            <span>Masjid Al-Ḥarām Live</span>
-            <strong>Makkah Al-Mukarramah 24/7</strong>
+            <span>Masjid Al-Ḥarām</span>
+            <strong>Makkah Al-Mukarramah</strong>
           </motion.div>
         </motion.article>
       </div>
